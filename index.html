@@ -58,7 +58,7 @@ body {
   display: flex; flex-direction: row;
   border: 1px solid #8aacaa; border-radius: 3px;
   margin-bottom: 7px; background: #ccd4d2; overflow: hidden;
-  min-height: 250px;
+  min-height: 155px;
 }
 
 /* Left panel: narrow No/Līdz table + Apskatīt button */
@@ -90,7 +90,7 @@ body {
 }
 .val-txt-ta {
   flex: 1;
-  min-height: 120px;
+  min-height: 60px;
   border: 1px solid #7eaeac; background: #e8ecea;
   resize: none;
   font-size: 11px; font-family: inherit; color: #1a1c1b;
@@ -321,8 +321,6 @@ table.g td.td-dd { padding: 0; }
     { kods:'PNL_GVP',    nos:'Paziņojums par tiesībām uz ģimenes valsts pabalstu',         zinTeksts:true,  on:true,  apr:'' },
     { kods:'SMS_IESN',   nos:'SMS paziņojums par iesnieguma reģistrāciju',                  zinTeksts:true,  on:true,  apr:'' },
     { kods:'SMS_LEM',    nos:'SMS paziņojums par lēmuma nosūtīšanu',                       zinTeksts:true,  on:true,  apr:'' },
-    { kods:'PNL_VEC_SL', nos:'Slēdzis: Paziņojums par pensionēšanās vecuma sasniegšanu',   zinTeksts:false, on:true,  apr:'Sagatavot paziņojums par pensionēšanās vecuma sasniegšanu' },
-    { kods:'PNL_GVP_SL', nos:'Slēdzis: Paziņojums par tiesībām uz ģimenes valsts pabalstu', zinTeksts:false, on:false, apr:'Sagatavot paziņojums par tiesībām uz ģimenes valsts pabalstu' },
   ];
 
   const TEXTS = {
@@ -330,8 +328,6 @@ table.g td.td-dd { padding: 0; }
     PNL_GVP:    ``,
     SMS_IESN:   `Jusu iesniegums ##001## ir sanemts VSAA un registrets ar Nr.##004##.`,
     SMS_LEM:    `<br/><b>Izskatot Jūsu ##001##. iesniegumu (reģ. Nr.##004##), Valsts sociālās apdrošināšanas aģentūra ir pieņēmusi lēmumu.<br/>Lēmumu var apskatīt portālā <a href="https://latvija.gov.lv">latvija.gov.lv</a> e-pakalpojuma "VSAA informācija un pakalpojumi" sadaļā "Pieteiktie pakalpojumi".<br/></b><br/><i>Šis ir automātiski veidots e-pasts. Lūgums uz to neatbildēt.</i>`,
-    PNL_VEC_SL: ``,
-    PNL_GVP_SL: ``,
   };
 
   const valDataByKl = {
@@ -339,8 +335,6 @@ table.g td.td-dd { padding: 0; }
     PNL_GVP:    [{ no:'01.01.2026', lidz:'01.10.2026' }],
     SMS_IESN:   [{ no:'01.01.2024', lidz:'' }],
     SMS_LEM:    [{ no:'01.01.2024', lidz:'' }],
-    PNL_VEC_SL: [],
-    PNL_GVP_SL: [],
   };
 
   const kodiData = [
