@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<title>Klasifikatori</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; }
+
+body {
+  font-family: "Tahoma", "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: none;
+  font-size: 11px;
+  background: #f5f5f5;
+  display: flex; justify-content: center; align-items: flex-start;
+  padding: 20px; min-height: 100vh;
+}
+
+.win {
+  width: 940px; background: #ccd4d2;
+  border: 1px solid #8aacaa; border-radius: 4px; overflow: hidden;
+}
+.tbar {
+  background: #1c4c5c; color: #bcd8e4;
+  padding: 3px 8px 4px;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: bold;
+}
+.tbar-tri {
+  width: 0; height: 0;
+  border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+  border-left: 7px solid #bcd8e4; flex-shrink: 0;
+}
+.body { padding: 6px 7px 8px; width: 100%; }
+
+.blk-lbl {
+  font-size: 11px; font-weight: bold; font-style: italic;
+  color: #1a1c1b; margin-bottom: 2px; padding-left: 2px;
+}
+
+/* ── Block — column layout (Klasifikātors, Izmantojamie kodi) ── */
+.blk-col {
+  display: flex; flex-direction: column;
+  border: 1px solid #8aacaa; border-radius: 3px;
+  margin-bottom: 7px; background: #ccd4d2; overflow: hidden;
+}
+.blk-tbl-row  { display: flex; border-bottom: 1px solid #8aacaa; }
+.blk-tbl-area { flex: 1; min-width: 0; overflow: hidden; }
+
+/* Apraksts strip */
+.blk-strip {
+  display: flex; align-items: flex-start;
+  gap: 4px; padding: 4px 6px;
+}
+.strip-lbl {
+  font-size: 11px; color: #1a1c1b; white-space: nowrap;
+  flex-shrink: 0; width: 62px; text-align: right; padding-top: 3px;
+}
+.strip-ta {
+  flex: 1; border: 1px solid #7eaeac; background: #e8ecea;
+  resize: none; font-size: 11px; font-family: inherit; color: #1a1c1b;
+  padding: 3px 4px; outline: none; border-radius: 3px;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.06); line-height: 1.4;
+}
+.strip-cnt { font-size: 9.5px; color: #6a7a78; white-space: nowrap; flex-shrink: 0; padding-top: 34px; }
+
+/* ── Block — row layout (Vērtības) ─────────────────────────── */
+.blk-row {
+  display: flex;
+  border: 1px solid #8aacaa; border-radius: 3px;
+  margin-bottom: 7px; background: #ccd4d2; overflow: hidden;
+}
+.val-tbl { display: flex; flex: 0 0 276px; border-right: 1px solid #8aacaa; }
+.val-tbl .blk-tbl-area { flex: 1; min-width: 0; overflow: hidden; }
+
+.val-detail {
+  flex: 1; padding: 6px 10px;
+  display: flex; flex-direction: column; justify-content: center; gap: 5px;
+}
+.vd-row { display: flex; align-items: flex-start; gap: 5px; }
+.vd-lbl {
+  font-size: 11px; color: #1a1c1b; white-space: nowrap;
+  flex-shrink: 0; width: 128px; text-align: right; padding-top: 3px;
+}
+.vd-inp {
+  width: 140px; height: 22px;
+  border: 1px solid #7eaeac; background: #e8ecea;
+  padding: 0 4px; font-size: 11px; font-family: inherit; color: #1a1c1b;
+  border-radius: 3px; outline: none;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
+  -moz-appearance: textfield;
+}
+.vd-ta {
+  flex: 1; height: 54px;
+  border: 1px solid #7eaeac; background: #e8ecea;
+  resize: none; font-size: 11px; font-family: inherit; color: #1a1c1b;
+  padding: 3px 4px; outline: none; border-radius: 3px;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.06); line-height: 1.4;
+}
+.vd-cnt { font-size: 9.5px; color: #6a7a78; text-align: right; margin-top: 1px; }
+
+/* ── Grid table ─────────────────────────────────────────────── */
+table.g {
+  width: 100%; border-collapse: separate; border-spacing: 2px;
+  table-layout: fixed; font-size: 10.5px; font-family: inherit;
+}
+table.g th {
+  background: #ccd4d2; border: none; padding: 2px 4px;
+  font-weight: bold; color: #1a1c1b; text-align: left;
+  font-size: 10.5px; line-height: 1.3; vertical-align: bottom;
+}
+table.g th.th-c { text-align: center; }
+table.g td {
+  background: #e8ecea; border: 1px solid #7eaeac; border-radius: 3px;
+  height: 22px; padding: 0 5px; vertical-align: middle; font-size: 10.5px;
+  cursor: pointer; box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
+  transition: background 0.08s, border-color 0.08s;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+table.g tr:hover td         { background: #dde8e7; border-color: #5a9896; }
+table.g tr.row-sel td       { background: #c6e2e0; border-color: #4a8a88; }
+table.g tr.row-sel:hover td { background: #badede; border-color: #3a7a78; }
+table.g td.td-c             { text-align: center; padding: 2px; }
+table.g td.td-dd            { padding: 0; }
+table.g td input[type=checkbox] {
+  cursor: pointer; accent-color: #2a7a78;
+  width: 13px; height: 13px; vertical-align: middle;
+}
+
+/* Dropdown cell */
+.dd-cell { display: flex; align-items: stretch; height: 100%; min-height: 22px; }
+.dd-cell-text { flex: 1; padding: 0 5px; display: flex; align-items: center; font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; }
+.dd-cell-btn { width: 17px; background: #c0d0ce; border: none; border-left: 1px solid #9ab8b6; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 7px; color: #3a5a58; flex-shrink: 0; transition: background 0.1s; }
+.dd-cell-btn:hover { background: #b0c4c2; }
+
+/* ── Scrollbar ──────────────────────────────────────────────── */
+.vsb { width: 16px; background: #a6b6b4; border-left: 1px solid #7eaeac; display: flex; flex-direction: column; align-items: center; padding: 1px; flex-shrink: 0; }
+.sb-arr { width: 14px; height: 14px; background: #c8cecc; border: 1px solid; border-color: #dce0de #8c9290 #8c9290 #dce0de; border-radius: 2px; display: flex; align-items: center; justify-content: center; font-size: 6px; color: #3a3c3b; cursor: pointer; flex-shrink: 0; user-select: none; transition: background 0.1s; }
+.sb-arr:hover { background: #d4d8d6; }
+.sb-track { flex: 1; width: 12px; background: #94acaa; border: 1px solid #6e9e9c; margin: 1px 0; position: relative; background-image: radial-gradient(circle, #a8bcba 1px, transparent 1px); background-size: 3px 3px; }
+.sb-thumb { position: absolute; top: 1px; left: 1px; right: 1px; height: 22px; background: #c8cecc; border: 1px solid; border-color: #dce0de #8c9290 #8c9290 #dce0de; cursor: ns-resize; }
+
+/* ── Buttons ────────────────────────────────────────────────── */
+.btn-on { height: 22px; background: #c4c8c6; border: 2px solid; border-color: #e2e6e4 #8c9290 #8c9290 #e2e6e4; box-shadow: inset 1px 1px 0 #eef2f0; font-size: 11px; font-weight: bold; font-family: inherit; color: #1a1c1b; border-radius: 3px; padding: 0 14px; cursor: pointer; white-space: nowrap; transition: background 0.1s; }
+.btn-on:hover  { background: #cacece; }
+.btn-on:active { border-color: #8c9290 #e2e6e4 #e2e6e4 #8c9290; box-shadow: none; }
+.toolbar { margin-bottom: 7px; }
+
+/* ══ PREVIEW MODAL ══════════════════════════════════════════════ */
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,40,40,0.45); z-index: 200; justify-content: center; align-items: center; }
+.modal-overlay.open { display: flex; }
+.modal-win { width: 640px; max-width: 96vw; background: #ccd4d2; border: 1px solid #8aacaa; border-radius: 4px; overflow: hidden; box-shadow: 4px 6px 18px rgba(0,0,0,0.35); }
+.modal-tbar { background: #1c4c5c; color: #bcd8e4; padding: 3px 8px 4px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: bold; }
+.modal-tbar-l { display: flex; align-items: center; gap: 6px; }
+.modal-close { width: 16px; height: 14px; background: #c44; color: #fff; border: 1px solid; border-color: #e88 #900 #900 #e88; border-radius: 2px; font-size: 9px; font-weight: bold; cursor: pointer; font-family: inherit; display: flex; align-items: center; justify-content: center; }
+.modal-close:hover { background: #d55; }
+.modal-body { padding: 10px 12px 4px; }
+.modal-hint { font-size: 10.5px; color: #4a6060; margin-bottom: 6px; font-style: italic; }
+.modal-text { width: 100%; min-height: 120px; max-height: 380px; border: 1px solid #7eaeac; background: #f0f6f5; padding: 8px 10px; font-size: 11px; font-family: inherit; color: #1a1c1b; border-radius: 3px; overflow-y: auto; line-height: 1.6; box-shadow: inset 0 1px 3px rgba(0,0,0,0.06); }
+.modal-text a { color: #1a6a88; }
+.modal-footer { display: flex; justify-content: flex-end; padding: 8px 12px 10px; }
+</style>
+</head>
+<body>
+
+<div class="win">
+  <div class="tbar">
+    <div class="tbar-tri"></div>
+    <span>Klasifikatori</span>
+  </div>
+
+  <div class="body">
+
+    <!-- ══ 1. KLASIFIKĀTORS ════════════════════════════════════ -->
+    <div class="blk-lbl">Klasifikātors</div>
+    <div class="blk-col">
+      <div class="blk-tbl-row">
+        <div class="blk-tbl-area">
+          <table class="g">
+            <colgroup>
+              <col style="width:100px">
+              <col>
+              <col style="width:112px">
+              <col style="width:52px">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Kods</th>
+                <th>Nosaukums</th>
+                <th class="th-c">Ziņojuma teksts</th>
+                <th class="th-c">Aktīvs</th>
+              </tr>
+            </thead>
+            <tbody id="kl-gb"></tbody>
+          </table>
+        </div>
+        <div class="vsb">
+          <div class="sb-arr">&#9650;</div>
+          <div class="sb-track"><div class="sb-thumb"></div></div>
+          <div class="sb-arr">&#9660;</div>
+        </div>
+      </div>
+      <div class="blk-strip">
+        <span class="strip-lbl">Apraksts</span>
+        <textarea class="strip-ta" id="kl-apraksts" maxlength="2000" style="height:50px;"></textarea>
+        <span class="strip-cnt" id="kl-cnt">0 / 2000</span>
+      </div>
+    </div>
+
+    <!-- ══ 2. VĒRTĪBAS ═════════════════════════════════════════ -->
+    <div class="blk-lbl">Vērtības</div>
+    <div class="blk-row">
+      <div class="val-tbl">
+        <div class="blk-tbl-area">
+          <table class="g">
+            <colgroup>
+              <col style="width:118px">
+              <col style="width:118px">
+            </colgroup>
+            <thead>
+              <tr><th>No</th><th>Līdz</th></tr>
+            </thead>
+            <tbody id="val-gb"></tbody>
+          </table>
+        </div>
+        <div class="vsb">
+          <div class="sb-arr">&#9650;</div>
+          <div class="sb-track"><div class="sb-thumb"></div></div>
+          <div class="sb-arr">&#9660;</div>
+        </div>
+      </div>
+
+      <div class="val-detail">
+        <div class="vd-row">
+          <span class="vd-lbl">Skaitliskā vērtība</span>
+          <input type="number" class="vd-inp" id="val-num">
+        </div>
+        <div class="vd-row" style="align-items:flex-start;">
+          <span class="vd-lbl">Teksts</span>
+          <div style="flex:1;min-width:0;">
+            <textarea class="vd-ta" id="val-text" maxlength="4000"></textarea>
+            <div class="vd-cnt" id="val-cnt">0 / 4000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn-on" id="preview-btn">Apskatīt ziņojumu</button>
+    </div>
+
+    <!-- ══ 3. IZMANTOJAMIE KODI ════════════════════════════════ -->
+    <div class="blk-lbl">Izmantojamie kodi</div>
+    <div class="blk-col" style="margin-bottom:0;">
+      <div class="blk-tbl-row" style="border-bottom:none;">
+        <div class="blk-tbl-area">
+          <table class="g">
+            <colgroup>
+              <col style="width:86px">
+              <col style="width:230px">
+              <col>
+              <col style="width:66px">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Kods</th>
+                <th>Nosaukums</th>
+                <th>Aizstāšanas piemērs</th>
+                <th class="th-c">Izmantot</th>
+              </tr>
+            </thead>
+            <tbody id="kodi-gb"></tbody>
+          </table>
+        </div>
+        <div class="vsb">
+          <div class="sb-arr">&#9650;</div>
+          <div class="sb-track"><div class="sb-thumb"></div></div>
+          <div class="sb-arr">&#9660;</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ PREVIEW MODAL ════════════════════════════════════════════ -->
+<div class="modal-overlay" id="preview-modal">
+  <div class="modal-win">
+    <div class="modal-tbar">
+      <div class="modal-tbar-l">
+        <div class="tbar-tri"></div>
+        <span id="modal-title">Ziņojuma priekšskatījums</span>
+      </div>
+      <button class="modal-close" id="mc1">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-hint">Kodi aizstāti ar to aizstāšanas vērtībām:</div>
+      <div class="modal-text" id="preview-text"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-on" id="mc2">Aizvērt</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+
+  /* ══════════════════════════════════════════════════════════════
+     DATA
+  ══════════════════════════════════════════════════════════════ */
+
+  /* ── Classifier rows ─────────────────────────────────────────── */
+  const klData = [
+    { kods:'PNL_VEC',  nos:'Paziņojums par pensionēšanās vecuma sasniegšanu',  zinTeksts:true, on:true, apr:'' },
+    { kods:'PNL_GVP',  nos:'Paziņojums par tiesībām uz ģimenes valsts pabalstu', zinTeksts:true, on:true, apr:'' },
+    { kods:'SMS_IESN', nos:'SMS paziņojums par iesnieguma reģistrāciju',         zinTeksts:true, on:true, apr:'' },
+    { kods:'SMS_LEM',  nos:'SMS paziņojums par lēmuma nosūtīšanu',              zinTeksts:true, on:true, apr:'' },
+  ];
+
+  /* ── Message text templates (stored separately — may be long) ── */
+  const TEXTS = {
+    PNL_VEC: `Informējam, ka izdienas pensijas saņēmējiem, kas sasnieguši vecuma pensijas piešķiršanai nepieciešamo vecumu, izdienas pensijas vietā piešķirama vecuma pensija. Tādējādi sakarā ar pensijas vecuma sasniegšanu no ##001##.gada ##002##.##003## Jums tiks pārtraukta izdienas pensijas izmaksa.<br><br>Ar informāciju par tiesībām uz vecuma pensiju un tās pieprasīšanas iespējām var iepazīties <a href="https://www.latvija.lv/lv/PPK/dzives-situacija/apakssituacija/p311/ProcesaApraksts">šeit</a><br><br>Pirms vecuma pensijas pieprasīšanas, izmantojot e-pakalpojumu <a href="https://latvija.lv/lv/Epakalpojumi/EP47/Apraksts">Informācija par reģistrēto darba stāžu līdz 1996.gadam</a> varat pārliecināties, vai VSAA rīcībā ir visa informācija par Jūsu darba stāžu līdz 1996.gadam.<br><br>Ja Jūsu darba stāžs vai atsevišķi periodi līdz 1996.gadam VSAA nav reģistrēti, pieprasot vecuma pensiju, jāiesniedz arī stāžu pierādoši dokumenti. Ar informāciju par iespēju pierādīt darba stāžu varat iepazīties <a href="https://latvija.lv/lv/PPK/dzives-situacija/apakssituacija/p2141/ProcesaApraksts">šeit</a><br><br>Ja VSAA ir visa informācija par Jūsu darba stāžu līdz 1996.gadam, <a href="https://www.latvija.lv/Epakalpojumi/EP61/Apraksts">šeit</a> varat uzzināt prognozējamo vecuma pensijas apmēru.<br><br>Ja papildu darba stāžu pierādīt nav nepieciešams, tad vecuma pensiju var pieprasīt elektroniski, iesniedzot <a href="https://www.latvija.lv/lv/epakalpojumi/ep172?appnr=49101">E-Iesniegums vecuma pensijas piešķiršanai</a> portālā <a href="http://www.latvija.lv/">www.latvija.lv</a> vai nosūtot ar drošu elektronisko parakstu parakstītu iesniegumu uz VSAA oficiālo elektronisko adresi <a href="mailto:pasts@vsaa.gov.lv">pasts@vsaa.gov.lv</a>, vai klātienē jebkurā VSAA klientu apkalpošanas centrā (tikai pēc iepriekšēja pieraksta), uzrādot personu apliecinošu dokumentu.<br><br>Ja nepieciešams iesniegt papildus darba stāža dokumentus, tad pensija jāpieprasa klātienē jebkurā VSAA klientu apkalpošanas centrā (tikai pēc iepriekšēja pieraksta), uzrādot personu apliecinošu dokumentu un iesniedzot papildus dokumentus darba stāža pierādīšanai.`,
+
+    PNL_GVP: ``,
+
+    SMS_IESN: `Jusu iesniegums ##001## ir sanemts VSAA un registrets ar Nr.##004##.`,
+
+    SMS_LEM: `<br/><b>Izskatot Jūsu ##001##. iesniegumu (reģ. Nr.##004##), Valsts sociālās apdrošināšanas aģentūra ir pieņēmusi lēmumu.<br/>Lēmumu var apskatīt portālā <a href="https://latvija.gov.lv">latvija.gov.lv</a> e-pakalpojuma "VSAA informācija un pakalpojumi" sadaļā "Pieteiktie pakalpojumi".<br/></b><br/><i>Šis ir automātiski veidots e-pasts. Lūgums uz to neatbildēt.</i>`,
+  };
+
+  /* ── Vērtības rows per classifier ───────────────────────────── */
+  const valDataByKl = {
+    PNL_VEC:  [{ no:'01.01.2026', lidz:'',           num:'' }],
+    PNL_GVP:  [{ no:'01.01.2026', lidz:'01.10.2026', num:'' }],
+    SMS_IESN: [{ no:'01.01.2024', lidz:'',           num:'' }],
+    SMS_LEM:  [{ no:'01.01.2024', lidz:'',           num:'' }],
+  };
+
+  /* ── All available codes ─────────────────────────────────────── */
+  const kodiData = [
+    { kods:'##001##', nos:'Datums',                            piem:'02.04.2026'  },
+    { kods:'##002##', nos:'Piešķiršanas datums',              piem:'02.08.2026'  },
+    { kods:'##003##', nos:'Vārds Uzvārds',                    piem:'Jānis Bērziņš' },
+    { kods:'##004##', nos:'Iesnieguma reģistrācijas numurs ISS', piem:'26/5262683' },
+  ];
+
+  /* ══════════════════════════════════════════════════════════════
+     BUILD TABLES
+  ══════════════════════════════════════════════════════════════ */
+
+  /* ── Klasifikātors ───────────────────────────────────────────── */
+  const klGb = document.getElementById('kl-gb');
+
+  klData.forEach((d, i) => {
+    const tr = document.createElement('tr');
+    if (i === 0) tr.className = 'row-sel';
+    tr.setAttribute('data-kods', d.kods);
+    tr.setAttribute('data-apr',  d.apr);
+    tr.innerHTML =
+      `<td class="td-dd"><div class="dd-cell"><span class="dd-cell-text">${d.kods}</span><button class="dd-cell-btn" tabindex="-1">&#9660;</button></div></td>` +
+      `<td>${d.nos}</td>` +
+      `<td class="td-c"><input type="checkbox"${d.zinTeksts?' checked':''}></td>` +
+      `<td class="td-c"><input type="checkbox"${d.on?' checked':''}></td>`;
+    klGb.appendChild(tr);
+  });
+
+  function setKlApraksts(apr) {
+    document.getElementById('kl-apraksts').value = apr;
+    document.getElementById('kl-cnt').textContent = apr.length + ' / 2000';
+  }
+  setKlApraksts(klData[0].apr);
+
+  klGb.addEventListener('click', e => {
+    const tr = e.target.closest('tr'); if (!tr) return;
+    if (e.target.type === 'checkbox') return;
+    klGb.querySelectorAll('tr').forEach(r => r.classList.remove('row-sel'));
+    tr.classList.add('row-sel');
+    setKlApraksts(tr.getAttribute('data-apr') || '');
+    rebuildValTable(tr.getAttribute('data-kods'));
+  });
+
+  document.getElementById('kl-apraksts').addEventListener('input', function () {
+    document.getElementById('kl-cnt').textContent = this.value.length + ' / 2000';
+  });
+
+  /* ── Izmantojamie kodi ───────────────────────────────────────── */
+  const kodiGb = document.getElementById('kodi-gb');
+
+  kodiData.forEach((d, i) => {
+    const tr = document.createElement('tr');
+    if (i === 0) tr.className = 'row-sel';
+    tr.innerHTML =
+      `<td style="font-family:monospace;font-size:10px;">${d.kods}</td>` +
+      `<td>${d.nos}</td>` +
+      `<td style="color:#2a5858;">${d.piem}</td>` +
+      `<td class="td-c"><input type="checkbox"></td>`;
+    kodiGb.appendChild(tr);
+  });
+
+  kodiGb.addEventListener('click', e => {
+    const tr = e.target.closest('tr'); if (!tr) return;
+    if (e.target.type === 'checkbox') return;
+    kodiGb.querySelectorAll('tr').forEach(r => r.classList.remove('row-sel'));
+    tr.classList.add('row-sel');
+  });
+
+  /* ══════════════════════════════════════════════════════════════
+     VĒRTĪBAS DYNAMIC TABLE
+  ══════════════════════════════════════════════════════════════ */
+  const valGb = document.getElementById('val-gb');
+
+  function rebuildValTable(kods) {
+    const rows = valDataByKl[kods] || [];
+    valGb.innerHTML = '';
+    rows.forEach((d, i) => {
+      const tr = document.createElement('tr');
+      if (i === 0) tr.className = 'row-sel';
+      tr.setAttribute('data-num', d.num);
+      tr.setAttribute('data-kods', kods);
+      tr.innerHTML = `<td>${d.no}</td><td>${d.lidz}</td>`;
+      valGb.appendChild(tr);
+    });
+    // Load first row's values
+    const first = valGb.querySelector('tr');
+    if (first) loadValRow(first);
+    else clearValFields();
+  }
+
+  function loadValRow(tr) {
+    const kl   = tr.getAttribute('data-kods');
+    const text = TEXTS[kl] || '';
+    document.getElementById('val-num').value  = tr.getAttribute('data-num') || '';
+    document.getElementById('val-text').value = text;
+    document.getElementById('val-cnt').textContent = text.length + ' / 4000';
+    updateIzmantot(text);
+  }
+
+  function clearValFields() {
+    document.getElementById('val-num').value  = '';
+    document.getElementById('val-text').value = '';
+    document.getElementById('val-cnt').textContent = '0 / 4000';
+    updateIzmantot('');
+  }
+
+  valGb.addEventListener('click', e => {
+    const tr = e.target.closest('tr'); if (!tr) return;
+    valGb.querySelectorAll('tr').forEach(r => r.classList.remove('row-sel'));
+    tr.classList.add('row-sel');
+    loadValRow(tr);
+  });
+
+  document.getElementById('val-text').addEventListener('input', function () {
+    document.getElementById('val-cnt').textContent = this.value.length + ' / 4000';
+  });
+
+  /* Auto-check Izmantot based on codes present in text */
+  function updateIzmantot(text) {
+    kodiGb.querySelectorAll('tr').forEach(tr => {
+      const kods = tr.cells[0].textContent.trim();
+      const cb   = tr.querySelector('input[type=checkbox]');
+      cb.checked = text.includes(kods);
+    });
+  }
+
+  /* Initialise with first classifier */
+  rebuildValTable(klData[0].kods);
+
+  /* ══════════════════════════════════════════════════════════════
+     PREVIEW MODAL
+  ══════════════════════════════════════════════════════════════ */
+  document.getElementById('preview-btn').addEventListener('click', () => {
+    let txt = document.getElementById('val-text').value;
+    // Detect selected classifier name for modal title
+    const selKl = klGb.querySelector('tr.row-sel');
+    const klName = selKl ? selKl.cells[1].textContent : '';
+    document.getElementById('modal-title').textContent = klName || 'Ziņojuma priekšskatījums';
+
+    if (!txt.trim()) {
+      document.getElementById('preview-text').textContent = '(Teksta vērtība nav ievadīta.)';
+    } else {
+      // Substitute only checked codes
+      kodiGb.querySelectorAll('tr').forEach(tr => {
+        const cb = tr.querySelector('input[type=checkbox]');
+        if (!cb || !cb.checked) return;
+        const kods = tr.cells[0].textContent.trim();
+        const piem = tr.cells[2].textContent.trim();
+        // Escape ##NNN## for regex (# needs no escaping but $ ^ etc would)
+        txt = txt.split(kods).join(piem);
+      });
+      document.getElementById('preview-text').innerHTML = txt;
+    }
+    document.getElementById('preview-modal').classList.add('open');
+  });
+
+  const closeModal = () => document.getElementById('preview-modal').classList.remove('open');
+  document.getElementById('mc1').addEventListener('click', closeModal);
+  document.getElementById('mc2').addEventListener('click', closeModal);
+  document.getElementById('preview-modal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+
+  /* ══════════════════════════════════════════════════════════════
+     SCROLLBARS
+  ══════════════════════════════════════════════════════════════ */
+  document.querySelectorAll('.vsb').forEach(vsb => {
+    const thumb  = vsb.querySelector('.sb-thumb');
+    const track  = vsb.querySelector('.sb-track');
+    const arrows = vsb.querySelectorAll('.sb-arr');
+    let drag = false, sy = 0, st = 0;
+    thumb.addEventListener('mousedown', e => { drag=true; sy=e.clientY; st=parseInt(thumb.style.top)||0; e.preventDefault(); });
+    document.addEventListener('mousemove', e => {
+      if (!drag) return;
+      const mx = track.clientHeight - thumb.offsetHeight - 2;
+      thumb.style.top = Math.min(Math.max(0, st+(e.clientY-sy)), mx)+'px';
+    });
+    document.addEventListener('mouseup', () => { drag=false; });
+    arrows[0].addEventListener('click', () => { const c=parseInt(thumb.style.top)||0; thumb.style.top=Math.max(0,c-10)+'px'; });
+    arrows[1].addEventListener('click', () => { const c=parseInt(thumb.style.top)||0, mx=track.clientHeight-thumb.offsetHeight-2; thumb.style.top=Math.min(mx,c+10)+'px'; });
+  });
+
+})();
+</script>
+</body>
+</html>
