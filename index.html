@@ -13,6 +13,8 @@ body {
   font-size: 11px;
   background: #f5f5f5;
   display: flex; justify-content: center; align-items: flex-start;
+  flex-direction: column;
+  align-items: center;
   padding: 20px; min-height: 100vh;
 }
 
@@ -190,16 +192,14 @@ table.g td.td-dd { padding: 0; }
         <div class="blk-tbl-area">
           <table class="g">
             <colgroup>
-              <col style="width:108px">
+              <col style="width:130px">
               <col>
-              <col style="width:104px">
               <col style="width:52px">
             </colgroup>
             <thead>
               <tr>
                 <th>Kods</th>
                 <th>Nosaukums</th>
-                <th class="th-c">Ziņojuma teksts</th>
                 <th class="th-c">Aktīvs</th>
               </tr>
             </thead>
@@ -352,9 +352,8 @@ table.g td.td-dd { padding: 0; }
     tr.setAttribute('data-kods', d.kods);
     tr.setAttribute('data-apr',  d.apr);
     tr.innerHTML =
-      `<td class="td-dd"><div class="dd-cell"><span class="dd-cell-text">${d.kods}</span><button class="dd-cell-btn" tabindex="-1">&#9660;</button></div></td>` +
+      `<td style="padding:0 5px;">${d.kods}</td>` +
       `<td>${d.nos}</td>` +
-      `<td class="td-cb"><input type="checkbox"${d.zinTeksts?' checked':''}></td>` +
       `<td class="td-cb"><input type="checkbox"${d.on?' checked':''}></td>`;
     klGb.appendChild(tr);
   });
@@ -490,5 +489,82 @@ table.g td.td-dd { padding: 0; }
 
 })();
 </script>
+
+<div style="width:940px; margin:14px auto 0; font-family:'Tahoma','Segoe UI',Arial,sans-serif; font-size:11px; color:#1a2a28; line-height:1.65;">
+
+  <div style="font-size:12px; font-weight:bold; color:#1c4c5c; border-bottom:2px solid #1c4c5c; padding-bottom:4px; margin-bottom:10px;">
+    Klienta ziņojumu klasifikatora funkcionalitātes apraksts
+  </div>
+
+  <div style="font-weight:bold; color:#1c4c5c; margin-bottom:3px;">1. Mērķis</div>
+  <p style="margin-bottom:4px;">Klienta ziņojumu klasifikatora forma paredzēta klientiem nosūtāmo ziņojumu konfigurēšanai, uzturēšanai un pārvaldībai. Sistēma nodrošina:</p>
+  <ul style="margin:0 0 8px 24px;">
+    <li>dažādu ziņojumu veidu definēšanu;</li>
+    <li>ziņojumu tekstu uzturēšanu;</li>
+    <li>ziņojumu aktivizēšanu/deaktivizēšanu;</li>
+    <li>spēkā esamības periodu definēšanu;</li>
+    <li>dinamisku datu aizvietošanu ziņojumu tekstos;</li>
+    <li>ziņojuma priekšskatījumu pirms nosūtīšanas.</li>
+  </ul>
+  <p style="margin-bottom:10px;">Forma sastāv no trim galvenajiem blokiem: <b>Klasifikators</b>, <b>Vērtības</b>, <b>Izmantojamie kodi</b>.</p>
+
+  <div style="font-weight:bold; color:#1c4c5c; margin-bottom:3px;">2. Bloks "Klasifikators"</div>
+  <p style="margin-bottom:4px;">Bloks paredzēts ziņojumu veidu saraksta uzturēšanai. Katrs ieraksts reprezentē vienu klienta ziņojuma tipu.</p>
+  <p style="margin-bottom:3px;"><b>Lauki:</b></p>
+  <ul style="margin:0 0 4px 24px;">
+    <li><b>Kods</b> — unikāls ziņojuma identifikators (teksta lauks, max 20 simboli).</li>
+    <li><b>Nosaukums</b> — ziņojuma veida nosaukums.</li>
+    <li><b>Aktīvs</b> — pazīme, vai ziņojuma veids ir aktīvs.</li>
+  </ul>
+  <p style="margin-bottom:3px;"><b>Koda veidošanas princips:</b></p>
+  <ul style="margin:0 0 10px 24px;">
+    <li><b>PNL</b> — Paziņojums</li>
+    <li><b>SMS</b> — SMS ziņojums</li>
+    <li><b>EML</b> — E-pasta ziņojums</li>
+  </ul>
+  <p style="margin-bottom:10px;">Kods tiek izmantots sistēmas integrācijās, konfigurāciju piesaistei un biznesa loģikas izpildei.</p>
+
+  <div style="font-weight:bold; color:#1c4c5c; margin-bottom:3px;">3. Bloks "Vērtības"</div>
+  <p style="margin-bottom:4px;">Bloks paredzēts konkrētā ziņojuma satura un spēkā esamības periodu uzturēšanai.</p>
+  <p style="margin-bottom:3px;"><b>Lauks "Vērtība"</b> — galvenais ziņojuma teksta uzturēšanas lauks. Atbalsta:</p>
+  <ul style="margin:0 0 10px 24px;">
+    <li>daudzrindu tekstu;</li>
+    <li>HTML saturu;</li>
+    <li>aizvietošanas kodus (##NNN## formātā).</li>
+  </ul>
+
+  <div style="font-weight:bold; color:#1c4c5c; margin-bottom:3px;">4. Bloks "Izmantojamie kodi"</div>
+  <p style="margin-bottom:4px;">Kodi nodrošina klientam specifisku datu automātisku ievietošanu ziņojumos. Kodu formāts: <b>##NNN##</b></p>
+  <ul style="margin:0 0 10px 24px;">
+    <li><b>##001##</b> — Datums</li>
+    <li><b>##003##</b> — Vārds Uzvārds</li>
+    <li><b>##004##</b> — Iesnieguma reģistrācijas numurs</li>
+  </ul>
+
+  <div style="font-weight:bold; color:#1c4c5c; margin-bottom:3px;">5. Ziņojuma priekšskatījuma logs</div>
+  <p style="margin-bottom:10px;">Priekšskatījuma logā sistēma aizvieto kodus ar piemēru vērtībām, renderē HTML saturu un attēlo gala rezultātu.</p>
+
+  <div style="font-weight:bold; color:#1c4c5c; margin-bottom:3px;">6. Sistēmas biznesa loģika</div>
+  <p style="margin-bottom:3px;">Ziņojuma ģenerēšanas laikā sistēma:</p>
+  <ol style="margin:0 0 10px 24px;">
+    <li>Atrod aktīvo konfigurāciju;</li>
+    <li>Nolasa ziņojuma tekstu;</li>
+    <li>Atrod izmantotos kodus;</li>
+    <li>Aizvieto kodus ar reālām vērtībām;</li>
+    <li>Izveido gala ziņojumu.</li>
+  </ol>
+
+  <div style="font-weight:bold; color:#1c4c5c; margin-bottom:3px;">7. Validācijas prasības</div>
+  <ul style="margin:0 0 10px 24px;">
+    <li>Kods — obligāts, unikāls, max 20 simboli;</li>
+    <li>Datums "No" — obligāts;</li>
+    <li>Periodu pārklāšanās nav atļauta;</li>
+    <li>Koda formāts — ##NNN##.</li>
+  </ul>
+
+  <div style="font-weight:bold; color:#1c4c5c; margin-bottom:3px;">8. Kopsavilkums</div>
+  <p style="margin-bottom:20px;">Klienta ziņojumu klasifikatora forma ir konfigurācijas modulis klientiem nosūtāmo ziņojumu pārvaldībai.</p>
+
+</div>
 </body>
 </html>
